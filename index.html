@@ -7,6 +7,31 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
+    <h1>My Library</h1>
+    <container>
+      <button id="new-book-btn">New Book</button>
+      <dialog id="new-book-dialog">
+        <form method="dialog">
+          <p>
+            <label>Title: <input type="text" id="book-title" required /></label>
+          </p>
+          <p>
+            <label
+              >Author: <input type="text" id="book-author" required
+            /></label>
+          </p>
+          <p>
+            <label>Read: <input type="checkbox" /></label>
+          </p>
+          <menu>
+            <button class="close">Cancel</button>
+            <button id="submit-book" type="submit">Add Book</button>
+          </menu>
+        </form>
+      </dialog>
+
+      <div id="book-list"></div>
+    </container>
     <script src="book.js"></script>
   </body>
 </html>
