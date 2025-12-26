@@ -1,13 +1,35 @@
-const myLibrary = [];
+class Book {
+  constructor(id, name, author, read) {
+    // the constructor...
+    this.id = id;
+    this.name = name;
+    this.author = author;
+    this.read = read;
+  }
+}
+class Library {
+  constructor() {
+    this.books = [];
+  }
 
-function Book(id, name, author, read) {
-  // the constructor...
-  this.id = id;
-  this.name = name;
-  this.author = author;
-  this.read = read || false;
+  addBook(name, author, read) {
+    const book = new Book(crypto.randomUUID(), name, author, read);
+    this.books.push(book);
+    console.log(`${book.name} by ${book.author} added to library.`);
+  }
+
+  removeBook(id) {
+    const index = this.books.findIndex((book) => book.id === id);
+    if (index !== -1) {
+      this.books.splice(index, 1);
+      console.log(`Book with id ${id} removed from library.`);
+    } else {
+      console.log(`Book with id ${id} not found in library.`);
+    }
+  }
 }
 
+/*
 function addBookToLibrary(name, author, read) {
   // take params, create a book then store it in the array
   const newid = crypto.randomUUID();
@@ -27,7 +49,7 @@ function removeBookFromLibrary(id) {
     console.log(`Book with id ${id} not found in library.`);
   }
 }
-
+*/
 function addBookFromInput(book) {
   const card = document.createElement("div");
   card.classList.add("book-card");
@@ -40,9 +62,11 @@ function addBookFromInput(book) {
   const readlabel = document.createElement("label");
   readlabel.innerHTML = "Read ";
   readlabel.appendChild(readbtn);
+  //delete button
   const deletebtn = document.createElement("button");
   deletebtn.classList.add("delete-book-btn");
   deletebtn.textContent = "Delete";
+
   booklist.appendChild(card);
   //card.appendChild(readbtn);
   card.appendChild(readlabel);
