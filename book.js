@@ -1,5 +1,5 @@
 class Book {
-  constructor(id, name, author, read) {
+  constructor(id, name, author, read = false) {
     // the constructor...
     this.id = id;
     this.name = name;
@@ -10,11 +10,15 @@ class Book {
 class Library {
   constructor() {
     this.books = [];
+    this.bookListElement = document.querySelector("#book-list");
+    this.initEvenListeners();
+    this.renderInitialBooks();
   }
 
   addBook(name, author, read) {
     const book = new Book(crypto.randomUUID(), name, author, read);
     this.books.push(book);
+    this.renderBooks(book);
     console.log(`${book.name} by ${book.author} added to library.`);
   }
 
@@ -23,8 +27,93 @@ class Library {
     if (index !== -1) {
       this.books.splice(index, 1);
       console.log(`Book with id ${id} removed from library.`);
+      const card = document.getElementById(id);
+      if (card) this.bookListElement.removeChild(card);
     } else {
       console.log(`Book with id ${id} not found in library.`);
+    }
+  }
+  renderBooks(book) {
+    const card = document.createElement("div");
+    card.classList.add("book-card");
+    card.id = book.id;
+    card.innerHTML = `<h3>${book.name}</h3><p>by ${book.author}</p>`;
+
+    const readlabel = document.createElement("label");
+    readlabel.innerHTML = "Read ";
+    const readbtn = document.createElement("input");
+    readbtn.setAttribute("type", "checkbox");
+    readbtn.checked = book.read;
+
+    const deletebtn = document.createElement("button");
+    deletebtn.classList.add("delete-book-btn");
+    deletebtn.textContent = "Delete";
+
+    this.bookListElement.appendChild(card);
+    card.appendChild(readlabel);
+    card.appendChild(deletebtn);
+  }
+
+  renderInitialBooks() {
+    this.addBook("The Hobbit", "J.R.R. Tolkien", true);
+    this.addBook("1984", "George Orwell", true);
+    this.addBook("To Kill a Mockingbird", "Harper Lee", false);
+  }
+  initEvenListeners() {
+    // 删除书籍（事件委托）
+    this.bookListElement.addEventListener("click", (e) => {
+      if (e.target.classList.contains("delete-book-btn")) {
+        const card = e.target.closest(".book-card");
+        if (card) this.removeBook(card.id);
+      }
+    });
+
+    // 切换阅读状态（事件委托）
+    this.bookListElement.addEventListener("change", (e) => {
+      if (e.target.type === "checkbox") {
+        const card = e.target.closest(".book-card");
+        if (card) {
+          const book = this.books.find((b) => b.id === card.id);
+          if (book) book.read = e.target.checked;
+        }
+      }
+    });
+
+    // 新增书籍对话框
+    const newbookbtn = document.querySelector("#new-book-btn");
+    const newbookdialog = document.querySelector("#new-book-dialog");
+    const submitBtn = document.querySelector("#submit-book");
+
+    if (newbookbtn & newbookdialog) {
+      newbookbtn.addEventListener("click", () => {
+        if (typeof newbookdialog.showModal === "function") {
+          newbookdialog.showModal();
+        } else {
+          alert("The dialog API is not supported by this browser");
+        }
+      });
+    }
+
+    if (submitBtn) {
+      submitBtn.addEventListener("click", (event) => {
+        event.preventDefault();
+        const nameInput = document.querySelector("#book-title");
+        const authorInput = document.querySelector("#book-author");
+        const readInput = document.querySelector("#book-read");
+        const name = nameInput.value;
+        const author = authorInput.value;
+        const read = readInput.checked;
+        if (name && author) {
+          this.addBook(name, author, read);
+
+          // 清空表单
+          nameInput.value = "";
+          authorInput.value = "";
+          readInput.checked = false;
+
+          dialog.close();
+        }
+      });
     }
   }
 }
@@ -49,7 +138,7 @@ function removeBookFromLibrary(id) {
     console.log(`Book with id ${id} not found in library.`);
   }
 }
-*/
+
 function addBookFromInput(book) {
   const card = document.createElement("div");
   card.classList.add("book-card");
@@ -76,54 +165,6 @@ function addBookFromInput(book) {
 addBookToLibrary("The Hobbit", "J.R.R. Tolkien", true);
 addBookToLibrary("1984", "George Orwell", true);
 addBookToLibrary("To Kill a Mockingbird", "Harper Lee", false);
-
+*/
 // Display books as cards in the document body
-const booklist = document.querySelector("#book-list");
-const newbookbtn = document.querySelector("#new-book-btn");
-const newbookdialog = document.querySelector("#new-book-dialog");
-const addbook = document.querySelector("#submit-book");
-
-for (let book of myLibrary) {
-  addBookFromInput(book);
-}
-if (typeof newbookdialog.showModal !== "function") {
-  newbookdialog.hidden = true;
-}
-newbookbtn.addEventListener("click", () => {
-  if (typeof newbookdialog.showModal === "function") {
-    newbookdialog.showModal();
-  } else {
-    alert("The dialog API is not supported by this browser");
-  }
-});
-addbook.addEventListener("click", submitBook, false);
-function submitBook(event) {
-  event.preventDefault();
-  const nameinput = document.querySelector("#book-title");
-  const authorinput = document.querySelector("#book-author");
-  const readinput = document.querySelector("#book-read");
-  const name = nameinput.value;
-  const author = authorinput.value;
-  const read = readinput.checked;
-  const newbook = addBookToLibrary(name, author, read);
-  addBookFromInput(newbook);
-  nameinput.value = "";
-  authorinput.value = "";
-  readinput.checked = false;
-  newbookdialog.close();
-}
-
-const deletebookbtn = document.querySelectorAll(".delete-book-btn");
-booklist.addEventListener("click", (e) => {
-  if (!e.target.classList.contains("delete-book-btn")) return;
-  const bookCard = e.target.closest(".book-card");
-  removeBookFromLibrary(bookCard.id);
-  booklist.removeChild(bookCard);
-});
-booklist.addEventListener("change", (e) => {
-  if (e.target.type === "checkbox") {
-    const card = e.target.closest(".book-card");
-    const book = myLibrary.find((b) => b.id === card.id);
-    if (book) book.read = e.target.checked;
-  }
-});
+const myLibrary = new Library();
