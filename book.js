@@ -51,6 +51,7 @@ class Library {
 
     this.bookListElement.appendChild(card);
     card.appendChild(readlabel);
+    readlabel.appendChild(readbtn);
     card.appendChild(deletebtn);
   }
 
@@ -83,8 +84,9 @@ class Library {
     const newbookbtn = document.querySelector("#new-book-btn");
     const newbookdialog = document.querySelector("#new-book-dialog");
     const submitBtn = document.querySelector("#submit-book");
+    const cancelBtn = document.querySelector(".close");
 
-    if (newbookbtn & newbookdialog) {
+    if (newbookbtn && newbookdialog) {
       newbookbtn.addEventListener("click", () => {
         if (typeof newbookdialog.showModal === "function") {
           newbookdialog.showModal();
@@ -111,8 +113,13 @@ class Library {
           authorInput.value = "";
           readInput.checked = false;
 
-          dialog.close();
+          newbookdialog.close();
         }
+      });
+    }
+    if (cancelBtn) {
+      cancelBtn.addEventListener("click", () => {
+        newbookdialog.close();
       });
     }
   }
